@@ -1,15 +1,13 @@
-import importlib
-import os
-
 import pytest
+
+import app as app_module
 
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setenv("CLASSIFY_FAILURE_RATE", "0")
-    import app as app_module
-
-    importlib.reload(app_module)
+    # The module is imported once (re-importing would re-register the
+    # Prometheus metrics); the failure rate is patched per test instead.
+    monkeypatch.setattr(app_module, "CLASSIFY_FAILURE_RATE", 0.0)
     app_module.app.testing = True
     return app_module.app.test_client()
 
@@ -61,10 +59,7 @@ def test_classify_always_succeeds_when_failure_rate_zero(client):
 
 
 def test_classify_always_fails_when_failure_rate_one(monkeypatch):
-    monkeypatch.setenv("CLASSIFY_FAILURE_RATE", "1")
-    import app as app_module
-
-    importlib.reload(app_module)
+    monkeypatch.setattr(app_module, "CLASSIFY_FAILURE_RATE", 1.0)
     app_module.app.testing = True
     c = app_module.app.test_client()
     resp = c.post("/classify")
