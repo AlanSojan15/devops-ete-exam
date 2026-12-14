@@ -37,6 +37,15 @@ app.get("/notes", async (req, res) => {
   }
 });
 
+app.get("/notes/count", async (req, res) => {
+  try {
+    const count = await db.collection("notes").countDocuments();
+    res.json({ count });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/notes", async (req, res) => {
   try {
     const { text } = req.body;
