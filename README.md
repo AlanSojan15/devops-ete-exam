@@ -303,3 +303,7 @@ chart's 30210) are unique.
 - **NodePort not reachable at `localhost:<port>`** — kind doesn't
   expose NodePorts to the host directly; always use `kubectl
   port-forward` as shown above.
+
+## CI/CD
+The Jenkins pipeline (`jenkins/Jenkinsfile`) polls this repo, then runs: unit tests -> Docker build -> push to Docker Hub (alansojan10/catsdogs-app) -> rolling deploy to Kubernetes.
+
