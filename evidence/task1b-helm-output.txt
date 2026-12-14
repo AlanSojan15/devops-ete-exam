@@ -1,0 +1,38 @@
+﻿Task 1.b Helm evidence (release: catsdogs-helm; chart: helm/catsdogs-chart)
+
+$ helm list -n catsdogs
+NAME         	NAMESPACE	REVISION	UPDATED                              	STATUS  	CHART               	APP VERSION
+catsdogs-helm	catsdogs 	1       	2026-12-14 09:15:57.2971448 +0530 IST	deployed	catsdogs-chart-0.1.0	v1         
+
+
+$ helm upgrade catsdogs-helm ./catsdogs-chart -n catsdogs
+Release "catsdogs-helm" has been upgraded. Happy Helming!
+NAME: catsdogs-helm
+LAST DEPLOYED: Mon Dec 14 09:16:25 2026
+NAMESPACE: catsdogs
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+
+
+$ helm list -n catsdogs
+NAME         	NAMESPACE	REVISION	UPDATED                              	STATUS  	CHART               	APP VERSION
+catsdogs-helm	catsdogs 	2       	2026-12-14 09:16:25.6032972 +0530 IST	deployed	catsdogs-chart-0.1.0	v1         
+
+
+$ helm history catsdogs-helm -n catsdogs
+REVISION	UPDATED                 	STATUS    	CHART               	APP VERSION	DESCRIPTION     
+1       	Mon Dec 14 09:15:57 2026	superseded	catsdogs-chart-0.1.0	v1         	Install complete
+2       	Mon Dec 14 09:16:25 2026	deployed  	catsdogs-chart-0.1.0	v1         	Upgrade complete
+
+
+$ kubectl get configmap catsdogs-helm-config -n catsdogs -o jsonpath="{.data}"
+{"APP_MODE":"production","CLASSIFY_FAILURE_RATE":"0.1","LOG_LEVEL":"DEBUG","MODEL_VERSION":"v1"}
+
+
+$ kubectl get pods -n catsdogs -l app=catsdogs-helm
+NAME                            READY   STATUS    RESTARTS   AGE
+catsdogs-helm-9866497fc-nkftg   1/1     Running   0          32s
+catsdogs-helm-9866497fc-z9zpx   1/1     Running   0          32s
+

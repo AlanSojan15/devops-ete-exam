@@ -1,0 +1,26 @@
+﻿Task 2.b evidence - alert firing
+
+$ Prometheus alert rules state
+
+
+state     : firing
+activeAt  : 2026-12-14T03:49:55.226597074Z
+alertname : HighClassificationFailureRate
+severity  : warning
+summary   : High classification failure rate
+
+
+
+
+
+$ Alertmanager received alerts
+
+
+alertname : HighClassificationFailureRate
+state     : active
+startsAt  : 2026-12-14T03:50:55.226Z
+receivers : {@{name=default-receiver}}
+
+
+
+

@@ -25,7 +25,7 @@ config:
   # Bumped to DEBUG for the Task 1b.5 "helm upgrade after a config
   # change" demo — change this value and run:
   #   helm upgrade catsdogs ./catsdogs-chart -n catsdogs
-  logLevel: "INFO"
+  logLevel: "DEBUG"
   classifyFailureRate: "0.1"
 
 secret:
