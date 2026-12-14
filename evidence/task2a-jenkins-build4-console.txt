@@ -1,0 +1,627 @@
+Started by an SCM change
+Checking out git https://github.com/AlanSojan15/devops-ete-exam.git into /var/jenkins_home/workspace/catsdogs-pipeline@script/78f50965488641c37a88de03428412bb8a5eff04d071ed4508db8e9aca37d7d3 to read jenkins/Jenkinsfile
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/catsdogs-pipeline@script/78f50965488641c37a88de03428412bb8a5eff04d071ed4508db8e9aca37d7d3/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/AlanSojan15/devops-ete-exam.git # timeout=10
+Fetching upstream changes from https://github.com/AlanSojan15/devops-ete-exam.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/AlanSojan15/devops-ete-exam.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision bf4908a1648f2182532fa7aa59c698770ffb07c2 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f bf4908a1648f2182532fa7aa59c698770ffb07c2 # timeout=10
+Commit message: "Fix tests: remove unused import and avoid duplicate Prometheus metric registration"
+ > git rev-list --no-walk 65d1ebe061958e6e68a3addb7a50f4f0057c6c31 # timeout=10
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/catsdogs-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+The recommended git tool is: NONE
+No credentials specified
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/catsdogs-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/AlanSojan15/devops-ete-exam.git # timeout=10
+Fetching upstream changes from https://github.com/AlanSojan15/devops-ete-exam.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/AlanSojan15/devops-ete-exam.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision bf4908a1648f2182532fa7aa59c698770ffb07c2 (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f bf4908a1648f2182532fa7aa59c698770ffb07c2 # timeout=10
+Commit message: "Fix tests: remove unused import and avoid duplicate Prometheus metric registration"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Install & Unit Test)
+[Pipeline] sh
++ export PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/var/jenkins_home/.local/bin
++ cd ./app
++ pip install -r requirements.txt --break-system-packages --quiet
++ flake8 . --max-line-length=120 --exclude=__pycache__
++ pytest -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /var/jenkins_home/workspace/catsdogs-pipeline/app
+collecting ... collected 9 items
+
+test_app.py::test_home PASSED                                            [ 11%]
+test_app.py::test_health PASSED                                          [ 22%]
+test_app.py::test_ready PASSED                                           [ 33%]
+test_app.py::test_config_endpoint PASSED                                 [ 44%]
+test_app.py::test_secret_check_never_leaks_value PASSED                  [ 55%]
+test_app.py::test_metrics_endpoint_exposes_prometheus_format PASSED      [ 66%]
+test_app.py::test_classify_always_succeeds_when_failure_rate_zero PASSED [ 77%]
+test_app.py::test_classify_always_fails_when_failure_rate_one PASSED     [ 88%]
+test_app.py::test_generate_load PASSED                                   [100%]
+
+============================== 9 passed in 0.25s ===============================
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build Docker Image)
+[Pipeline] sh
++ cd ./app
++ docker build -t catsdogs-app:build-4 --build-arg APP_VERSION=build-4 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 288B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 3.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 84B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 6.02kB 0.0s done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.1s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY requirements.txt .
+#7 DONE 0.0s
+
+#8 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 3.369 Collecting flask==3.1.* (from -r requirements.txt (line 1))
+#8 4.913   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)
+#8 5.080 Collecting gunicorn==23.* (from -r requirements.txt (line 2))
+#8 5.273   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#8 5.406 Collecting prometheus-client==0.21.* (from -r requirements.txt (line 3))
+#8 5.577   Downloading prometheus_client-0.21.1-py3-none-any.whl.metadata (1.8 kB)
+#8 5.849 Collecting pytest==8.* (from -r requirements.txt (line 4))
+#8 5.992   Downloading pytest-8.4.2-py3-none-any.whl.metadata (7.7 kB)
+#8 6.094 Collecting flake8==7.* (from -r requirements.txt (line 5))
+#8 6.223   Downloading flake8-7.5.0-py2.py3-none-any.whl.metadata (3.8 kB)
+#8 6.275 Collecting blinker>=1.9.0 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 6.313   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#8 6.444 Collecting click>=8.1.3 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 6.516   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#8 6.570 Collecting itsdangerous>=2.2.0 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 6.617   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#8 6.689 Collecting jinja2>=3.1.2 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 6.721   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#8 6.942 Collecting markupsafe>=2.1.1 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 7.047   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#8 7.149 Collecting werkzeug>=3.1.0 (from flask==3.1.*->-r requirements.txt (line 1))
+#8 7.226   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#8 7.367 Collecting packaging (from gunicorn==23.*->-r requirements.txt (line 2))
+#8 7.428   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#8 7.479 Collecting iniconfig>=1 (from pytest==8.*->-r requirements.txt (line 4))
+#8 7.547   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#8 7.667 Collecting pluggy<2,>=1.5 (from pytest==8.*->-r requirements.txt (line 4))
+#8 7.737   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#8 7.864 Collecting pygments>=2.7.2 (from pytest==8.*->-r requirements.txt (line 4))
+#8 7.956   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#8 8.063 Collecting mccabe<0.8.0,>=0.7.0 (from flake8==7.*->-r requirements.txt (line 5))
+#8 8.163   Downloading mccabe-0.7.0-py2.py3-none-any.whl.metadata (5.0 kB)
+#8 8.280 Collecting pycodestyle<2.16.0,>=2.15.0 (from flake8==7.*->-r requirements.txt (line 5))
+#8 8.360   Downloading pycodestyle-2.15.0-py2.py3-none-any.whl.metadata (4.5 kB)
+#8 8.494 Collecting pyflakes<4.2.0,>=4.1.0 (from flake8==7.*->-r requirements.txt (line 5))
+#8 8.566   Downloading pyflakes-4.1.0-py2.py3-none-any.whl.metadata (3.7 kB)
+#8 8.669 Downloading flask-3.1.3-py3-none-any.whl (103 kB)
+#8 8.873 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#8 8.964 Downloading prometheus_client-0.21.1-py3-none-any.whl (54 kB)
+#8 9.076 Downloading pytest-8.4.2-py3-none-any.whl (365 kB)
+#8 9.279 Downloading flake8-7.5.0-py2.py3-none-any.whl (57 kB)
+#8 9.321 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#8 9.390 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#8 9.493 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#8 9.582 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#8 9.625 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#8 9.786 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#8 9.821 Downloading mccabe-0.7.0-py2.py3-none-any.whl (7.3 kB)
+#8 9.890 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#8 9.991 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#8 10.05 Downloading pycodestyle-2.15.0-py2.py3-none-any.whl (31 kB)
+#8 10.10 Downloading pyflakes-4.1.0-py2.py3-none-any.whl (66 kB)
+#8 10.22 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#8 10.81    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 2.1 MB/s eta 0:00:00
+#8 10.85 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#8 11.06 Installing collected packages: pygments, pyflakes, pycodestyle, prometheus-client, pluggy, packaging, mccabe, markupsafe, itsdangerous, iniconfig, click, blinker, werkzeug, pytest, jinja2, gunicorn, flake8, flask
+#8 13.65 Successfully installed blinker-1.9.0 click-8.5.1 flake8-7.5.0 flask-3.1.3 gunicorn-23.0.0 iniconfig-2.3.1 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 mccabe-0.7.0 packaging-26.4 pluggy-1.7.0 prometheus-client-0.21.1 pycodestyle-2.15.0 pyflakes-4.1.0 pygments-2.21.0 pytest-8.4.2 werkzeug-3.1.9
+#8 13.65 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 13.98 
+#8 13.98 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#8 13.98 [notice] To update, run: pip install --upgrade pip
+#8 DONE 14.1s
+
+#9 [5/5] COPY . .
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 1.7s done
+#10 exporting manifest sha256:9cc162491ee473db7cc0416880fde562c41f473eae4382cbf52b5d3322f23d99 0.0s done
+#10 exporting config sha256:fc5a95cb22c8746f54d1bcc4820027ba692f678627205728ae823690bd2c4b3f 0.0s done
+#10 exporting attestation manifest sha256:31dfdedbc28944d1dd6d797ed53712208a2acef129486b4512c4f921a9151ab0 0.0s done
+#10 exporting manifest list sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a 0.0s done
+#10 naming to docker.io/library/catsdogs-app:build-4 done
+#10 unpacking to docker.io/library/catsdogs-app:build-4
+#10 unpacking to docker.io/library/catsdogs-app:build-4 0.7s done
+#10 DONE 2.5s
++ docker tag catsdogs-app:build-4 catsdogs-app:v1
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push to Docker Hub)
+[Pipeline] withCredentials
+Masking supported pattern matches of $DOCKER_PASS
+[Pipeline] {
+[Pipeline] sh
++ echo ****
++ docker login -u alansojan10 --password-stdin
+WARNING! Your password will be stored unencrypted in /var/jenkins_home/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
++ docker tag catsdogs-app:build-4 alansojan10/catsdogs-app:build-4
++ docker tag catsdogs-app:build-4 alansojan10/catsdogs-app:latest
++ docker push alansojan10/catsdogs-app:build-4
+The push refers to repository [docker.io/alansojan10/catsdogs-app]
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+e3e428093f5e: Waiting
+44136fa355b3: Mounted from alansojan10/notes-api
+40748add9f4f: Waiting
+40748add9f4f: Waiting
+e3e428093f5e: Waiting
+e3e428093f5e: Waiting
+e3e428093f5e: Waiting
+e3e428093f5e: Waiting
+e3e428093f5e: Waiting
+26616f242bc7: Waiting
+286d8c291daa: Waiting
+4e48ee66345b: Pushed
+26616f242bc7: Waiting
+286d8c291daa: Waiting
+286d8c291daa: Waiting
+26616f242bc7: Waiting
+286d8c291daa: Waiting
+26616f242bc7: Waiting
+26616f242bc7: Waiting
+286d8c291daa: Waiting
+286d8c291daa: Waiting
+26616f242bc7: Waiting
+26616f242bc7: Waiting
+286d8c291daa: Pushed
+1d35951a9583: Waiting
+1d35951a9583: Waiting
+d2cc11e41aab: Waiting
+1d35951a9583: Waiting
+26616f242bc7: Pushed
+d2cc11e41aab: Waiting
+1d35951a9583: Waiting
+30cf67d7101c: Pushed
+d2cc11e41aab: Waiting
+1d35951a9583: Waiting
+92dd30a7e592: Waiting
+92dd30a7e592: Waiting
+d2cc11e41aab: Waiting
+1d35951a9583: Waiting
+d2cc11e41aab: Waiting
+1d35951a9583: Waiting
+92dd30a7e592: Waiting
+92dd30a7e592: Waiting
+d2cc11e41aab: Waiting
+92dd30a7e592: Waiting
+d2cc11e41aab: Waiting
+d2cc11e41aab: Waiting
+92dd30a7e592: Waiting
+d2cc11e41aab: Waiting
+92dd30a7e592: Waiting
+92dd30a7e592: Waiting
+92dd30a7e592: Waiting
+1d35951a9583: Pushed
+92dd30a7e592: Pushed
+40748add9f4f: Pushed
+d2cc11e41aab: Pushed
+e3e428093f5e: Pushed
+build-4: digest: sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a size: 856
++ docker push alansojan10/catsdogs-app:latest
+The push refers to repository [docker.io/alansojan10/catsdogs-app]
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+30cf67d7101c: Layer already exists
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+e3e428093f5e: Waiting
+286d8c291daa: Waiting
+286d8c291daa: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+e3e428093f5e: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Waiting
+40748add9f4f: Waiting
+e3e428093f5e: Waiting
+286d8c291daa: Waiting
+40748add9f4f: Layer already exists
+e3e428093f5e: Waiting
+286d8c291daa: Waiting
+1d35951a9583: Waiting
+26616f242bc7: Waiting
+44136fa355b3: Waiting
+4e48ee66345b: Already exists
+44136fa355b3: Waiting
+e3e428093f5e: Waiting
+286d8c291daa: Waiting
+1d35951a9583: Waiting
+26616f242bc7: Waiting
+26616f242bc7: Layer already exists
+44136fa355b3: Already exists
+d2cc11e41aab: Waiting
+92dd30a7e592: Waiting
+e3e428093f5e: Layer already exists
+286d8c291daa: Layer already exists
+1d35951a9583: Waiting
+92dd30a7e592: Waiting
+1d35951a9583: Layer already exists
+d2cc11e41aab: Waiting
+d2cc11e41aab: Waiting
+92dd30a7e592: Waiting
+d2cc11e41aab: Layer already exists
+92dd30a7e592: Layer already exists
+latest: digest: sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a size: 856
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Load Image into kind Cluster)
+[Pipeline] sh
++ docker save catsdogs-app:build-4 -o /tmp/catsdogs-app.tar
++ docker inspect desktop-control-plane
++ docker cp /tmp/catsdogs-app.tar desktop-control-plane:/catsdogs-app.tar
++ docker exec desktop-control-plane ctr --namespace k8s.io images import /catsdogs-app.tar
+docker.io/library/catsdogs app:build 4  	saved	
+application/vnd.oci.image.index.v1+json sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a
+Importing	elapsed: 2.0 s	total:   0.0 B	(0.0 B/s)	
++ docker inspect desktop-worker
++ docker cp /tmp/catsdogs-app.tar desktop-worker:/catsdogs-app.tar
++ docker exec desktop-worker ctr --namespace k8s.io images import /catsdogs-app.tar
+docker.io/library/catsdogs app:build 4  	saved	
+application/vnd.oci.image.index.v1+json sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a
+Importing	elapsed: 2.0 s	total:   0.0 B	(0.0 B/s)	
++ docker inspect desktop-worker2
++ docker cp /tmp/catsdogs-app.tar desktop-worker2:/catsdogs-app.tar
++ docker exec desktop-worker2 ctr --namespace k8s.io images import /catsdogs-app.tar
+docker.io/library/catsdogs app:build 4  	saved	
+application/vnd.oci.image.index.v1+json sha256:283909e7f4711b3a1756b2a9a35dc2324727a1b894850ddf3a9dd295c000455a
+Importing	elapsed: 1.9 s	total:   0.0 B	(0.0 B/s)	
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+[Pipeline] sh
++ kubectl apply -f ./k8s/namespace.yaml
+namespace/catsdogs unchanged
++ kubectl apply -f ./workloads/configmap.yaml
+configmap/catsdogs-config unchanged
++ kubectl apply -f ./workloads/secret.yaml
+secret/catsdogs-db-secret configured
++ kubectl apply -f ./k8s/deployment.yaml
+deployment.apps/catsdogs-app configured
++ kubectl apply -f ./k8s/service.yaml
+service/catsdogs-service unchanged
++ kubectl set image deployment/catsdogs-app catsdogs-app=catsdogs-app:build-4 -n catsdogs
+deployment.apps/catsdogs-app image updated
++ kubectl rollout status deployment/catsdogs-app -n catsdogs --timeout=120s
+Waiting for deployment "catsdogs-app" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "catsdogs-app" rollout to finish: 1 old replicas are pending termination...
+deployment "catsdogs-app" successfully rolled out
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke Test)
+[Pipeline] sh
++ kubectl get pods -n catsdogs -o wide
+NAME                                   READY   STATUS        RESTARTS   AGE     IP            NODE              NOMINATED NODE   READINESS GATES
+alertmanager-7fbffbd78f-cf7jr          1/1     Running       0          48m     10.244.2.12   desktop-worker    <none>           <none>
+catsdogs-app-688bc67494-8jjhz          1/1     Running       0          13s     10.244.1.22   desktop-worker2   <none>           <none>
+catsdogs-app-688bc67494-97rf9          1/1     Running       0          7s      10.244.2.16   desktop-worker    <none>           <none>
+catsdogs-app-779f6fd9dd-76cks          1/1     Terminating   0          14s     10.244.1.21   desktop-worker2   <none>           <none>
+catsdogs-app-95fbf57bc-25nmc           1/1     Terminating   0          47m     10.244.2.14   desktop-worker    <none>           <none>
+catsdogs-cache-warmup-hpf8n            0/1     Completed     0          66m     10.244.2.6    desktop-worker    <none>           <none>
+catsdogs-data-cleanup-29953705-8gq5w   0/1     Completed     0          11m     10.244.1.18   desktop-worker2   <none>           <none>
+catsdogs-data-cleanup-29953710-dqcn9   0/1     Completed     0          6m30s   10.244.1.19   desktop-worker2   <none>           <none>
+catsdogs-data-cleanup-29953715-g6cl2   0/1     Completed     0          90s     10.244.1.20   desktop-worker2   <none>           <none>
+catsdogs-helm-9866497fc-nkftg          1/1     Running       0          50m     10.244.1.7    desktop-worker2   <none>           <none>
+catsdogs-helm-9866497fc-z9zpx          1/1     Running       0          50m     10.244.2.11   desktop-worker    <none>           <none>
+grafana-56f6f5b984-c585g               1/1     Running       0          48m     10.244.2.13   desktop-worker    <none>           <none>
+prometheus-66b4f9f5f5-vwzfd            1/1     Running       0          48m     10.244.1.8    desktop-worker2   <none>           <none>
++ kubectl get deployment catsdogs-app -n catsdogs
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs-app   2/2     2            2           71m
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+Pipeline succeeded: catsdogs-app:build-4 built, pushed to Docker Hub as alansojan10/catsdogs-app:build-4, and deployed to namespace catsdogs.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
