@@ -1,0 +1,18 @@
+# One-time background task (Task 1b.1): warms up the classifier's
+# cache before real traffic arrives. Uses the same application image
+# already loaded for the Deployment — no extra image pull needed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catsdogs-cache-warmup
+  namespace: catsdogs
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: cache-warmup
+          image: catsdogs-app:v1
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "job_warmup.py"]

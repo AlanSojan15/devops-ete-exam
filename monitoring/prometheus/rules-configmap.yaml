@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-rules
+  namespace: catsdogs
+data:
+  app-alerts.yml: |
+    groups:
+      - name: catsdogs-app-alerts
+        rules:
+          # Task 2b.2 — "notify when the application becomes unavailable"
+          - alert: AppInstanceDown
+            expr: up{app="catsdogs-app"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Cats vs Dogs app instance is down"
+              description: "A catsdogs-app pod has not been scrapeable for over a minute."
+
+          # Task 2b.2 — "a defined resource threshold is exceeded"
+          # Pod memory limit is 256Mi (k8s/deployment.yaml); alert well
+          # before the pod would be OOMKilled.
+          - alert: HighPodMemoryUsage
+            expr: sum(container_memory_working_set_bytes{namespace="catsdogs", pod=~"catsdogs-app.*", container="catsdogs-app"}) by (pod) > 200 * 1024 * 1024
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "catsdogs-app pod memory usage is high"
+              description: "Pod {{ $labels.pod }} is using over 200MiB, approaching its 256MiB limit."
+
+          # Bonus — reflects degraded classification quality under load
+          - alert: HighClassificationFailureRate
+            expr: (sum(rate(app_classifications_total{result="error"}[5m])) / sum(rate(app_classifications_total[5m]))) > 0.3
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High classification failure rate"
+              description: "More than 30% of classification requests have failed over the last 5 minutes."

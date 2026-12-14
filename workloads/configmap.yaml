@@ -1,0 +1,13 @@
+# Non-sensitive application configuration (Task 1b.3).
+# Injected into the Pod via envFrom in k8s/deployment.yaml — no image
+# rebuild needed to change these values.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catsdogs-config
+  namespace: catsdogs
+data:
+  APP_MODE: "production"
+  MODEL_VERSION: "v1"
+  LOG_LEVEL: "INFO"
+  CLASSIFY_FAILURE_RATE: "0.1"

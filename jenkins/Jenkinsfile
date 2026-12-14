@@ -1,0 +1,126 @@
+// CI/CD pipeline for the Cats vs Dogs app — DevOps ETE Task 2a.
+//
+// Jenkins job setup (one-time):
+//   1. New Item -> Pipeline -> name it "catsdogs-pipeline"
+//   2. Pipeline -> Definition: "Pipeline script from SCM"
+//      SCM: Git, Repository URL: your GitHub repo (the one you push
+//      this whole project to), Branch: */main, Script Path: Jenkinsfile
+//   3. Build Triggers -> tick "Poll SCM", schedule: * * * * *
+//      (polls once a minute and detects pushes — satisfies Task 2a.1
+//      "trigger automatically on push" without needing a public
+//      webhook URL for your local Jenkins. If your Jenkins IS
+//      reachable from GitHub, use a GitHub webhook + "GitHub hook
+//      trigger for GITScm polling" instead — same effect, no polling
+//      delay.)
+//   4. Manage Jenkins -> Credentials -> add a "Username with password"
+//      credential with your Docker Hub username/password (or an
+//      access token), ID: dockerhub-credentials
+//   5. Replace DOCKERHUB_USERNAME below with your own Docker Hub
+//      username.
+pipeline {
+    agent any
+
+    triggers {
+        pollSCM('* * * * *')
+    }
+
+    environment {
+        DOCKERHUB_USERNAME = "alansojan10"
+        IMAGE_NAME         = "catsdogs-app"
+        IMAGE_TAG          = "build-${env.BUILD_NUMBER}"
+        NAMESPACE          = "catsdogs"
+        PROJECT            = "." // path to this repo's root inside the Jenkins workspace
+    }
+
+    stages {
+        stage('Install & Unit Test') {
+            steps {
+                sh '''
+                    export PATH=$PATH:/var/jenkins_home/.local/bin
+                    cd ${PROJECT}/app
+                    pip install -r requirements.txt --break-system-packages --quiet
+                    flake8 . --max-line-length=120 --exclude=__pycache__
+                    pytest -v
+                '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    cd ${PROJECT}/app
+                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} --build-arg APP_VERSION=${IMAGE_TAG} .
+                    docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:v1
+                '''
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
+                        docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:latest
+                        docker push ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}
+                        docker push ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Load Image into kind Cluster') {
+            steps {
+                // kind's node containers have no internet access and can't
+                // pull from Docker Hub, so the locally built image is
+                // loaded directly into each node's containerd store —
+                // same approach used in Labs 7/8 and the mini project.
+                sh '''
+                    docker save ${IMAGE_NAME}:${IMAGE_TAG} -o /tmp/${IMAGE_NAME}.tar
+                    for node in desktop-control-plane desktop-worker desktop-worker2; do
+                        if docker inspect ${node} > /dev/null 2>&1; then
+                            docker cp /tmp/${IMAGE_NAME}.tar ${node}:/${IMAGE_NAME}.tar
+                            docker exec ${node} ctr --namespace k8s.io images import /${IMAGE_NAME}.tar
+                        fi
+                    done
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    kubectl apply -f ${PROJECT}/k8s/namespace.yaml
+                    kubectl apply -f ${PROJECT}/workloads/configmap.yaml
+                    kubectl apply -f ${PROJECT}/workloads/secret.yaml
+                    kubectl apply -f ${PROJECT}/k8s/deployment.yaml
+                    kubectl apply -f ${PROJECT}/k8s/service.yaml
+                    kubectl set image deployment/catsdogs-app catsdogs-app=${IMAGE_NAME}:${IMAGE_TAG} -n ${NAMESPACE}
+                    kubectl rollout status deployment/catsdogs-app -n ${NAMESPACE} --timeout=120s
+                '''
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh '''
+                    kubectl get pods -n ${NAMESPACE} -o wide
+                    kubectl get deployment catsdogs-app -n ${NAMESPACE}
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded: ${IMAGE_NAME}:${IMAGE_TAG} built, pushed to Docker Hub as ${DOCKERHUB_USERNAME}/${IMAGE_NAME}:${IMAGE_TAG}, and deployed to namespace ${NAMESPACE}."
+        }
+        failure {
+            echo "Pipeline failed — check the stage logs above."
+        }
+    }
+}

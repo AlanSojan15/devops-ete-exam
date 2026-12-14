@@ -1,0 +1,15 @@
+{
+  "name": "notes-api",
+  "version": "1.1.0",
+  "description": "Basic Node.js app for DevOps ETE Task 3",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node --check server.js && echo 'Build check passed: server.js is syntactically valid'",
+    "test": "node --check server.js && echo 'No automated tests configured — syntax check passed'"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "mongodb": "^6.10.0"
+  }
+}

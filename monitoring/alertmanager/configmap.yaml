@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alertmanager-config
+  namespace: catsdogs
+data:
+  alertmanager.yml: |
+    route:
+      receiver: "default-receiver"
+      group_by: ["alertname"]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 1h
+
+    receivers:
+      - name: "default-receiver"
+        # Demo-only no-op receiver. In a real deployment, add e.g.:
+        # slack_configs:
+        #   - api_url: "https://hooks.slack.com/services/XXX/YYY/ZZZ"
+        #     channel: "#ops-alerts"
+        # email_configs:
+        #   - to: "ops-team@example.com"
+        # webhook_configs:
+        #   - url: "https://example.com/alert-webhook"

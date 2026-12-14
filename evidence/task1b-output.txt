@@ -1,0 +1,38 @@
+﻿Task 1.b evidence
+$ kubectl get jobs -n catsdogs
+NAME                    STATUS     COMPLETIONS   DURATION   AGE
+catsdogs-cache-warmup   Complete   1/1           6s         9s
+cleanup-manual-test     Complete   1/1           3s         3s
+
+$ kubectl get cronjobs -n catsdogs
+NAME                    SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+catsdogs-data-cleanup   */5 * * * *   <none>     False     0        <none>          10s
+
+$ kubectl logs job/catsdogs-cache-warmup -n catsdogs
+cache-warmup: starting model warm-up job
+  warm-up request 1/10 -> predicted cat
+  warm-up request 2/10 -> predicted cat
+  warm-up request 3/10 -> predicted dog
+  warm-up request 4/10 -> predicted cat
+  warm-up request 5/10 -> predicted cat
+  warm-up request 6/10 -> predicted cat
+  warm-up request 7/10 -> predicted cat
+  warm-up request 8/10 -> predicted cat
+  warm-up request 9/10 -> predicted dog
+  warm-up request 10/10 -> predicted dog
+cache-warmup: completed successfully
+
+$ kubectl logs job/cleanup-manual-test -n catsdogs
+/app/cronjob_cleanup.py:10: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = datetime.datetime.utcnow().isoformat()
+[2026-12-14T03:29:47.368665] data-cleanup: removed 5 stale uploaded images
+[2026-12-14T03:29:47.368665] data-cleanup: completed successfully
+
+$ kubectl exec deploy/catsdogs-app -- env | grep APP_MODE|MODEL_VERSION|DB_USERNAME
+
+MODEL_VERSION=v1
+APP_MODE=production
+DB_USERNAME=catsdogs_app_user
+
+
+

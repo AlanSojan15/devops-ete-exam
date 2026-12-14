@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  notes-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: notes-api:local
+    container_name: notes-api
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URI: "mongodb://mongo:27017"
+      DB_NAME: "notesdb"
+    depends_on:
+      - mongo
+    networks:
+      - notes-net
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - notes-net
+    restart: unless-stopped
+
+networks:
+  notes-net:
+    driver: bridge
+
+volumes:
+  mongo-data:

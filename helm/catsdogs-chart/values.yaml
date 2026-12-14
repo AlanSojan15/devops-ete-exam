@@ -1,0 +1,33 @@
+replicaCount: 2
+
+image:
+  repository: catsdogs-app
+  tag: v1
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 5000
+  nodePort: 30210
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+config:
+  appMode: "production"
+  modelVersion: "v1"
+  # Bumped to DEBUG for the Task 1b.5 "helm upgrade after a config
+  # change" demo — change this value and run:
+  #   helm upgrade catsdogs ./catsdogs-chart -n catsdogs
+  logLevel: "INFO"
+  classifyFailureRate: "0.1"
+
+secret:
+  dbUsername: "catsdogs_app_user"
+  dbPassword: "DemoPassword123!"

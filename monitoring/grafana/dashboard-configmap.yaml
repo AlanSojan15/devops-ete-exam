@@ -1,0 +1,106 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-catsdogs
+  namespace: catsdogs
+data:
+  catsdogs-dashboard.json: |
+    {
+      "title": "Cats vs Dogs - App Observability",
+      "uid": "catsdogs-app-observability",
+      "timezone": "browser",
+      "refresh": "10s",
+      "time": {
+        "from": "now-15m",
+        "to": "now"
+      },
+      "panels": [
+        {
+          "id": 1,
+          "title": "CPU usage (per pod)",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"catsdogs\", pod=~\"catsdogs-app.*\", container=\"catsdogs-app\"}[2m])) by (pod)",
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Memory consumption (per pod)",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "targets": [
+            {
+              "expr": "container_memory_working_set_bytes{namespace=\"catsdogs\", pod=~\"catsdogs-app.*\", container=\"catsdogs-app\"}",
+              "legendFormat": "{{pod}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Application request rate (req/s)",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(app_requests_total{namespace=\"catsdogs\"}[2m])) by (endpoint)",
+              "legendFormat": "{{endpoint}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Classification failure rate",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(app_classifications_total{result=\"error\"}[5m])) / sum(rate(app_classifications_total[5m]))",
+              "legendFormat": "failure ratio"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Pods up (availability)",
+          "type": "stat",
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
+          "targets": [
+            {
+              "expr": "sum(up{app=\"catsdogs-app\"})",
+              "legendFormat": "pods up"
+            }
+          ]
+        }
+      ],
+      "schemaVersion": 39,
+      "version": 1
+    }
